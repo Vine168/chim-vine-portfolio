@@ -148,6 +148,6 @@ export const experiences: Experience[] = [
       // '',
       // '',
     ],
-    image: '/experience/chim-vine.png',
+    image: '/experience/chim-vine-tutoring.jpg',
   },
 ]
