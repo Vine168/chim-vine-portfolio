@@ -38,12 +38,12 @@ import { profile } from '~/data/profile'
           <NuxtImg
             :src="profile.portrait"
             :alt="`${profile.name}, ${profile.role}`"
-            width="320"
-            height="320"
+            width="350"
+            height="450"
             sizes="240px md:320px"
             format="webp"
             loading="lazy"
-            class="mx-auto size-60 rounded-2xl border border-ink-200 bg-ink-100 object-cover md:size-80"
+            class="mx-auto aspect-[7/9] h-auto w-60 rounded-2xl border border-ink-200 bg-white object-cover object-top shadow-card md:w-80"
           />
         </div>
       </div>
