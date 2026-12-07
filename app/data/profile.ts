@@ -19,7 +19,7 @@ export const profile: Profile = {
   ],
   location: 'Phnom Penh, Cambodia',
   availability: 'Open to full-stack and frontend roles',
-  portrait: '/profile.png',
+  portrait: '/profile.jpg',
   heroPortrait: '/profile-main.png',
   facts: [
     { icon: 'lucide:map-pin', label: 'Phnom Penh, Cambodia' },
