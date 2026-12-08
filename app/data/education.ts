@@ -53,17 +53,6 @@ export const educationList: Education[] = [
     ],
   },
   {
-    id: 'primary',
-    period: '2011 – 2016',
-    school: 'Chey Mongkul Primary School',
-    degree: 'Primary Education',
-    summary:
-      'Foundation in core subjects, with an early interest in mathematics and technology.',
-    image: '/education/chey_mongkol.png',
-    courses: ['Mathematics', 'Science', 'English', 'Khmer Language', 'Social Studies'],
-    achievements: ['Graduated with distinction', 'Consistent top-of-class results'],
-  },
-  {
     id: 'competitions',
     period: '2020 – Present',
     school: 'Competitions & Certifications',

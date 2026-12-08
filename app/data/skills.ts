@@ -66,15 +66,4 @@ export const skillGroups: SkillGroup[] = [
       { name: 'Swagger', icon: 'simple-icons:swagger' },
     ],
   },
-  {
-    id: 'soft-skills',
-    title: 'Soft skills',
-    description: 'How I work with a team and to a deadline.',
-    skills: [
-      { name: 'Teamwork', icon: 'lucide:users' },
-      { name: 'Problem Solving', icon: 'lucide:puzzle' },
-      { name: 'Communication', icon: 'lucide:message-circle' },
-      { name: 'Time Management', icon: 'lucide:timer' },
-    ],
-  },
 ]

@@ -3,25 +3,32 @@ import type { Education } from '~/types'
 
 defineProps<{ item: Education }>()
 const emit = defineEmits<{ select: [] }>()
+const { t } = useLocale()
 </script>
 
 <template>
-  <article
-    class="flex h-full flex-col rounded-card border border-ink-200 bg-white p-6 shadow-card transition-shadow duration-200 hover:shadow-card-hover"
+  <!-- A row: the whole row opens the detail dialog. -->
+  <button
+    type="button"
+    class="group grid w-full gap-3 border-b border-ink-200 py-7 text-left md:grid-cols-[180px_minmax(0,1fr)_auto] md:items-baseline md:gap-12"
+    @click="emit('select')"
   >
-    <p class="text-sm font-medium text-ink-500">{{ item.period }}</p>
-    <h3 class="mt-2 text-lg font-semibold">{{ item.school }}</h3>
-    <p class="mt-1 text-sm font-medium text-brand-700">{{ item.degree }}</p>
-    <p class="mt-4 flex-1 text-sm leading-relaxed text-ink-600">{{ item.summary }}</p>
-
-    <button
-      type="button"
-      class="mt-6 inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand-700 transition-colors duration-200 hover:text-brand-800"
-      @click="emit('select')"
-    >
-      Details
-      <span class="sr-only">about {{ item.school }}</span>
-      <Icon name="lucide:arrow-right" class="size-4" aria-hidden="true" />
-    </button>
-  </article>
+    <span class="meta tabular-nums">{{ item.period }}</span>
+    <span class="min-w-0">
+      <span class="block text-xl font-medium text-ink-900 transition-colors duration-200 group-hover:text-brand-600 md:text-2xl">
+        {{ item.school }}
+      </span>
+      <span class="mt-1 block text-ink-500">{{ item.degree }}</span>
+      <span class="mt-3 block max-w-2xl text-sm leading-relaxed text-ink-600">{{ item.summary }}</span>
+    </span>
+    <span class="meta inline-flex items-center gap-1.5 group-hover:text-ink-900">
+      {{ t('education.details') }}
+      <span class="sr-only">{{ t('education.detailsAbout', { school: item.school }) }}</span>
+      <Icon
+        name="lucide:plus"
+        class="size-3.5 transition-transform duration-300 group-hover:rotate-90"
+        aria-hidden="true"
+      />
+    </span>
+  </button>
 </template>

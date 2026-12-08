@@ -70,7 +70,7 @@ watch(
     >
       <div
         v-if="open"
-        class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-ink-900/50 p-0 sm:items-center sm:p-6"
+        class="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-ink-900/40 p-0 backdrop-blur-sm sm:items-center sm:p-6"
         @keydown="onKeydown"
       >
         <!-- Backdrop: click-to-close, hidden from assistive tech. -->
@@ -88,7 +88,7 @@ watch(
           aria-modal="true"
           :aria-labelledby="labelledBy"
           tabindex="-1"
-          class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl"
+          class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-lg border border-ink-200 bg-surface shadow-2xl sm:rounded-lg"
         >
           <slot />
         </div>

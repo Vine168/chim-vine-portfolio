@@ -1,39 +1,83 @@
 @import 'tailwindcss';
+@import './fonts.css';
 
 /*
- * Design tokens.
- * Spacing follows an 8px rhythm (Tailwind's 4px scale used in even steps).
- * One accent colour (brand) carries the identity; everything else is neutral.
+ * Design tokens — editorial direction.
+ *
+ * Warm paper and near-black ink carry the page; cobalt is the single accent,
+ * kept for links, hover states and small highlights. Structure comes from
+ * type, whitespace and hairline rules rather than cards, shadows and glows.
+ *
+ * Dark mode redefines the same scales under `.dark`, so components use one
+ * set of classes for both themes. `surface` is the page background.
  */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  /* Figtree has no Khmer glyphs, so Khmer runs fall through to Kantumruy Pro on
+     their own: the order of this stack is what routes each script (fonts.css). */
+  --font-sans:
+    'Figtree Variable', 'Kantumruy Pro Variable', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  /* Kantumruy Pro catches Khmer glyphs, which no monospace font carries. */
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, 'Kantumruy Pro Variable', monospace;
 
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-200: #a7f3d0;
-  --color-brand-300: #6ee7b7;
-  --color-brand-400: #34d399;
-  --color-brand-500: #10b981;
-  --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-800: #065f46;
-  --color-brand-900: #064e3b;
+  --color-surface: #f6f5f1;
 
-  --color-ink-50: #f8fafc;
-  --color-ink-100: #f1f5f9;
-  --color-ink-200: #e2e8f0;
-  --color-ink-300: #cbd5e1;
-  --color-ink-400: #94a3b8;
-  --color-ink-500: #64748b;
-  --color-ink-600: #475569;
-  --color-ink-700: #334155;
-  --color-ink-800: #1e293b;
-  --color-ink-900: #0f172a;
+  /* Cobalt. 600 is the link/accent colour on paper (5.9:1). */
+  --color-brand-50: #eef1ff;
+  --color-brand-100: #dfe4ff;
+  --color-brand-200: #c4cdff;
+  --color-brand-300: #9aa8ff;
+  --color-brand-400: #6b7dff;
+  --color-brand-500: #4257f5;
+  --color-brand-600: #2e43e0;
+  --color-brand-700: #2536bc;
+  --color-brand-800: #1f2e96;
+  --color-brand-900: #1c2a77;
 
-  --radius-card: 0.75rem;
+  /* Warm neutrals. 200 is the hairline; 500 the muted text (4.9:1 on paper). */
+  --color-ink-50: #efede7;
+  --color-ink-100: #e8e5dd;
+  --color-ink-200: #dcd8ce;
+  --color-ink-300: #c6c1b5;
+  --color-ink-400: #9e998d;
+  --color-ink-500: #6e6a61;
+  --color-ink-600: #55524b;
+  --color-ink-700: #3c3a35;
+  --color-ink-800: #262421;
+  --color-ink-900: #151412;
 
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
-  --shadow-card-hover: 0 4px 12px rgb(15 23 42 / 0.08);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Toggled by the theme switch; an inline script in <head> sets it before paint. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+
+  --color-surface: #121210;
+
+  --color-brand-50: #161a33;
+  --color-brand-100: #1c2247;
+  --color-brand-200: #26306a;
+  --color-brand-300: #34419a;
+  --color-brand-400: #5468f0;
+  --color-brand-500: #7385ff;
+  --color-brand-600: #8b9aff;
+  --color-brand-700: #a7b3ff;
+  --color-brand-800: #c7ceff;
+  --color-brand-900: #e2e6ff;
+
+  --color-ink-50: #1a1a17;
+  --color-ink-100: #22211e;
+  --color-ink-200: #2f2e2a;
+  --color-ink-300: #403e39;
+  --color-ink-400: #615e57;
+  --color-ink-500: #8f8b81;
+  --color-ink-600: #afaba1;
+  --color-ink-700: #cdc9bf;
+  --color-ink-800: #e4e1d9;
+  --color-ink-900: #f4f2ec;
 }
 
 @layer base {
@@ -44,15 +88,35 @@
   }
 
   body {
-    @apply bg-white text-ink-700 antialiased;
+    @apply bg-surface text-ink-700 antialiased;
     font-family: var(--font-sans);
+    transition: background-color 0.2s ease;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply text-ink-900 tracking-tight text-balance;
+    @apply text-ink-900 text-balance;
+    letter-spacing: -0.025em;
+  }
+
+  /* Khmer stacks vowels and subscripts above and below the baseline, so at the
+     same size it needs more leading than Latin (values match the delivery app). */
+  :lang(km) body {
+    line-height: 1.7;
+  }
+
+  :lang(km) :is(h1, h2, h3, h4) {
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  /* Khmer has no spaces between words: without this a long phrase is one
+     unbreakable token and overflows its container instead of wrapping. */
+  :lang(km) {
+    overflow-wrap: break-word;
+    line-break: loose;
   }
 
   :focus-visible {
@@ -60,14 +124,14 @@
   }
 
   ::selection {
-    @apply bg-brand-100 text-brand-900;
+    @apply bg-brand-600 text-white;
   }
 }
 
 @layer components {
-  /* Shared page rhythm: every section uses the same vertical and horizontal scale. */
+  /* Shared page rhythm. */
   .section {
-    @apply scroll-mt-20 px-6 py-20 sm:px-8 md:py-28;
+    @apply scroll-mt-16 px-6 py-20 sm:px-8 md:py-28;
   }
 
   .section-inner {
@@ -77,20 +141,40 @@
   .prose-body {
     @apply text-base leading-relaxed text-ink-600 md:text-lg;
   }
+
+  /* Small monospace label: section indices, dates, metadata. */
+  .meta {
+    @apply font-mono text-xs tracking-wide text-ink-500;
+  }
+  /* Khmer needs more size than 12px to stay legible. */
+  :lang(km) .meta {
+    @apply text-[13px] tracking-normal;
+  }
+
+  /* Text link with an underline that draws in on hover. */
+  .link {
+    @apply text-ink-900 underline decoration-ink-300 decoration-1 underline-offset-[0.25em] transition-colors duration-200 hover:text-brand-600 hover:decoration-brand-600;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-ink-300 px-1 font-mono text-[11px] font-medium text-ink-500;
+  }
 }
 
 /* Scroll-reveal: elements start hidden only when motion is allowed and JS runs. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
+  /* hidden → shown animates; the directive then sets "done", which matches
+     nothing here, so the element's own hover transitions take over again. */
+  [data-reveal='hidden'] {
     opacity: 0;
     transform: translateY(12px);
-    transition:
-      opacity 0.5s ease-out,
-      transform 0.5s ease-out;
   }
 
   [data-reveal='shown'] {
     opacity: 1;
     transform: none;
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.7s var(--ease-out-expo);
   }
 }

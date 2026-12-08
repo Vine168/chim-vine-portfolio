@@ -3,6 +3,7 @@ import type { Education } from '~/types'
 
 defineProps<{ item: Education | null }>()
 const emit = defineEmits<{ close: [] }>()
+const { t } = useLocale()
 </script>
 
 <template>
@@ -21,59 +22,36 @@ const emit = defineEmits<{ close: [] }>()
         />
         <button
           type="button"
-          class="absolute top-3 right-3 inline-flex size-9 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-card transition-colors duration-200 hover:bg-white"
+          class="absolute top-3 right-3 inline-flex size-9 items-center justify-center rounded-full bg-surface text-ink-900 transition-transform duration-200 hover:rotate-90"
           @click="emit('close')"
         >
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ t('education.close') }}</span>
           <Icon name="lucide:x" class="size-4" aria-hidden="true" />
         </button>
       </div>
 
       <div class="p-6 sm:p-8">
-        <p class="text-sm font-medium text-ink-500">{{ item.period }}</p>
-        <h2 id="education-modal-title" class="mt-2 text-2xl font-semibold">
+        <p class="meta tabular-nums">{{ item.period }}</p>
+        <h2 id="education-modal-title" class="mt-3 text-2xl font-medium md:text-3xl">
           {{ item.school }}
         </h2>
-        <p class="mt-1 font-medium text-brand-700">{{ item.degree }}</p>
+        <p class="mt-1 text-ink-500">{{ item.degree }}</p>
 
-        <p class="prose-body mt-5 text-base">{{ item.detail || item.summary }}</p>
+        <p class="prose-body mt-6 text-base">{{ item.detail || item.summary }}</p>
 
-        <div class="mt-8 grid gap-8 sm:grid-cols-2">
+        <div class="mt-8 grid gap-8 border-t border-ink-200 pt-6 sm:grid-cols-2">
           <section>
-            <h3 class="text-sm font-semibold tracking-wide text-ink-900 uppercase">
-              Key courses
-            </h3>
-            <ul class="mt-3 space-y-2">
-              <li
-                v-for="course in item.courses"
-                :key="course"
-                class="flex gap-2.5 text-sm text-ink-600"
-              >
-                <Icon
-                  name="lucide:check"
-                  class="mt-0.5 size-4 shrink-0 text-brand-600"
-                  aria-hidden="true"
-                />
-                <span>{{ course }}</span>
-              </li>
+            <h3 class="meta text-ink-900">{{ t('education.courses') }}</h3>
+            <ul class="mt-3 space-y-1.5 text-sm text-ink-700">
+              <li v-for="course in item.courses" :key="course">{{ course }}</li>
             </ul>
           </section>
 
           <section>
-            <h3 class="text-sm font-semibold tracking-wide text-ink-900 uppercase">
-              Achievements
-            </h3>
-            <ul class="mt-3 space-y-2">
-              <li
-                v-for="achievement in item.achievements"
-                :key="achievement"
-                class="flex gap-2.5 text-sm text-ink-600"
-              >
-                <Icon
-                  name="lucide:award"
-                  class="mt-0.5 size-4 shrink-0 text-brand-600"
-                  aria-hidden="true"
-                />
+            <h3 class="meta text-ink-900">{{ t('education.achievements') }}</h3>
+            <ul class="mt-3 space-y-1.5 text-sm text-ink-700">
+              <li v-for="achievement in item.achievements" :key="achievement" class="flex gap-2">
+                <span class="text-brand-600" aria-hidden="true">—</span>
                 <span>{{ achievement }}</span>
               </li>
             </ul>

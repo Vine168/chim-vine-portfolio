@@ -1,23 +1,26 @@
 <script setup lang="ts">
-import { experiences } from '~/data/experience'
+import { experienceGroups } from '~/data/experience'
+
+const { t } = useLocale()
 </script>
 
 <template>
-  <section id="experience" class="section bg-ink-50/60" aria-labelledby="experience-title">
+  <section id="experience" class="section" aria-labelledby="experience-title">
     <div class="section-inner">
       <SectionHeader
         id="experience-title"
-        eyebrow="Experience"
-        title="Where I have worked"
-        description="Production platforms for the private and public sector, an internship, and team and personal projects — what I built and the stack I used."
+        index="03"
+        :eyebrow="t('experience.eyebrow')"
+        :title="t('experience.title')"
+        :description="t('experience.description')"
       />
 
-      <ol class="relative space-y-8 border-l border-ink-200">
-        <ExperienceTimelineItem
-          v-for="(item, index) in experiences"
-          :key="item.id"
-          v-reveal="index * 80"
-          :item="item"
+      <ol class="border-t border-ink-900">
+        <ExperienceGroupItem
+          v-for="(group, index) in experienceGroups"
+          :key="group.id"
+          v-reveal="index * 60"
+          :group="group"
         />
       </ol>
     </div>

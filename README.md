@@ -1,7 +1,21 @@
 # Chim Vine — Portfolio
 
 Personal portfolio of Chim Vine, Full-Stack Developer (Phnom Penh, Cambodia).
-Built with Nuxt 4, Vue 3, TypeScript and Tailwind CSS 4, prerendered to static HTML.
+Built with Nuxt 4, Vue 3, TypeScript and Tailwind CSS 4. Every page is
+prerendered to static HTML; the contact form is the only server code.
+
+## Features
+
+- **Projects with case studies.** Each project has its own page at `/projects/<id>`
+  (overview, what I built, an architecture diagram, stack, optional screenshots).
+- **Explore by technology.** Filter the project grid by technology, or pick a
+  skill in the Skills section to jump to the projects that used it.
+- **⌘K / Ctrl+K command palette** (also `/`): jump to sections and projects,
+  copy the email, switch theme or language.
+- **Dark mode**, following the OS until the visitor picks one; no flash on load.
+- **English / Khmer** interface switch, remembered per visitor.
+- **Working contact form** that emails via Resend, falling back to the visitor's
+  mail client when the email provider is not configured.
 
 ## Development
 
@@ -12,54 +26,79 @@ npm run dev        # http://localhost:3000
 
 ## Scripts
 
-| Script              | What it does                             |
-| ------------------- | ---------------------------------------- |
-| `npm run dev`       | Dev server with HMR                      |
-| `npm run generate`  | Prerender the site to `.output/public`   |
-| `npm run preview`   | Serve the production build locally       |
-| `npm run typecheck` | Type-check the whole project (`vue-tsc`) |
+| Script              | What it does                                         |
+| ------------------- | ---------------------------------------------------- |
+| `npm run dev`       | Dev server with HMR                                  |
+| `npm run build`     | Production build: prerendered pages + `/api/contact` |
+| `npm run preview`   | Serve the production build locally                   |
+| `npm run typecheck` | Type-check the whole project (`vue-tsc`)             |
 
-## Deployment
+## Deployment (Vercel)
 
-`npm run generate` outputs a fully static site in `.output/public` — deploy it to
-Vercel, Netlify, Cloudflare Pages, GitHub Pages or any static host. On Vercel,
-`vercel.json` already sets the build command to `npm run generate`.
+`vercel.json` sets the build command to `npm run build`. Nitro's Vercel preset
+serves all pages and images as static files and deploys `/api/contact` as a
+serverless function.
 
-Set the canonical domain before deploying, so canonical URLs, Open Graph tags,
-the sitemap and `robots.txt` point at the right host:
+Environment variables (see `.env.example`):
 
-```bash
-NUXT_PUBLIC_SITE_URL=https://your-domain.com
-```
+| Variable               | Purpose                                                                 |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `NUXT_PUBLIC_SITE_URL` | Canonical domain for canonical URLs, Open Graph tags, sitemap, robots   |
+| `NUXT_RESEND_API_KEY`  | Enables the contact form's email delivery (from resend.com)             |
+| `NUXT_CONTACT_TO`      | Inbox that receives messages (defaults to the email in `data/contact`)  |
+| `NUXT_CONTACT_FROM`    | Sender on a domain verified in Resend, e.g. `Portfolio <hi@domain.com>` |
+
+Without `NUXT_RESEND_API_KEY` the API answers 503 and the form opens the
+visitor's mail client instead, so messages are never silently lost. Resend's
+default sender (`onboarding@resend.dev`) only delivers to the email address of
+the Resend account itself.
+
+## Editing content
+
+Content lives in `app/data/*.ts` — updating the portfolio means editing data,
+not markup.
+
+- **Experience and projects:** `app/data/experience.ts`. Experience is grouped by
+  employer; an item with a `caseStudy` also becomes a project card and a
+  `/projects/<id>` page. Add `screenshots` (images in `public/`) and `links`
+  to a case study as you have them — those sections only render when present.
+  `featured: true` gives a project a large card at the top of the grid.
+- **Interface text:** `app/i18n/en.ts` (English) and `app/i18n/km.ts` (Khmer).
+  Every English key must exist in Khmer; the type checker enforces it. Project
+  write-ups stay in English in both languages.
 
 ## Structure
 
 ```
 app/
-├── assets/css/main.css     Design tokens (colours, radii, shadows) + base styles
+├── assets/css/main.css     Design tokens (light + dark), base styles, effects
 ├── components/
-│   ├── contact/            Contact channels and the mailto form
+│   ├── contact/            Contact channels and the form
 │   ├── education/          Education card and its detail modal
-│   ├── experience/         Timeline entry
+│   ├── experience/         Employer group on the timeline
 │   ├── layout/             Header and footer
-│   ├── sections/           One component per page section
-│   └── ui/                 Reusable primitives (button, modal, tags, headings)
-├── composables/            Scroll-spy, scroll lock, contact form logic
-├── data/                   Site content as typed data (profile, experience, …)
+│   ├── projects/           Project card, cover, architecture diagram
+│   ├── sections/           One component per home-page section
+│   └── ui/                 Primitives: button, modal, tags, command palette, toast
+├── composables/            Locale, theme, palette, filter, contact form, scroll-spy…
+├── data/                   Site content as typed data
+├── i18n/                   English and Khmer interface text
 ├── layouts/                Page shell
-├── pages/                  Routes — index.vue holds the SEO metadata
-├── plugins/                v-reveal scroll animation directive
+├── pages/                  Home and /projects/[slug]
+├── plugins/                v-reveal, v-spotlight, saved preferences
 └── types/                  Shared TypeScript interfaces
+server/api/contact.post.ts  Contact form → email (Resend)
+shared/                     Code used by both app and server
 public/                     Images and icons served as-is
 ```
-
-Content lives in `app/data/*.ts` — updating a portfolio entry means editing data,
-not markup.
 
 ## Notes
 
 - Icons are bundled at build time from `@iconify-json/lucide` and
   `@iconify-json/simple-icons`; nothing is fetched from a CDN at runtime.
-- Fonts are self-hosted by `@nuxt/fonts`.
+- Fonts match the BongKert Delivery web app: **Figtree** for Latin text and
+  **Kantumruy Pro** for Khmer, both variable fonts self-hosted from
+  `@fontsource-variable/*` (`app/assets/css/fonts.css`). Each is limited to its
+  script with `unicode-range`, so the Khmer file only downloads when Khmer text
+  is on screen.
 - Images are optimised by `@nuxt/image` (WebP, responsive sizes) during the build.
-- The contact form opens the visitor's mail client — the site has no backend.

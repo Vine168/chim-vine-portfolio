@@ -5,7 +5,8 @@
  * on the main thread while the user scrolls.
  */
 export function useActiveSection(ids: MaybeRefOrGetter<string[]>) {
-  const activeId = ref<string>(toValue(ids)[0] ?? '')
+  // Empty while the hero is in view, so no nav item is highlighted at the top.
+  const activeId = ref('')
   let observer: IntersectionObserver | undefined
 
   const observe = () => {
@@ -19,8 +20,8 @@ export function useActiveSection(ids: MaybeRefOrGetter<string[]>) {
           visible.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0)
         }
 
-        // The section covering most of the viewport wins.
-        let bestId = activeId.value
+        // The section covering most of the viewport wins; none visible → none active.
+        let bestId = ''
         let bestRatio = 0
         for (const [id, ratio] of visible) {
           if (ratio > bestRatio) {
@@ -29,7 +30,7 @@ export function useActiveSection(ids: MaybeRefOrGetter<string[]>) {
           }
         }
 
-        if (bestRatio > 0) activeId.value = bestId
+        activeId.value = bestId
       },
       {
         // Discount the fixed header so a section counts once it clears it.

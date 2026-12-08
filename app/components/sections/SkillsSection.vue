@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { skillGroups } from '~/data/skills'
+import { projectsUsing } from '~/data/projects'
+
+const { t, tOr } = useLocale()
+const { showProjectsUsing } = useProjectFilter()
 </script>
 
 <template>
@@ -7,46 +11,44 @@ import { skillGroups } from '~/data/skills'
     <div class="section-inner">
       <SectionHeader
         id="skills-title"
-        eyebrow="Skills"
-        title="Technologies I work with"
-        description="Grouped by where they sit in the stack, not ranked by a percentage bar."
+        index="04"
+        :eyebrow="t('skills.eyebrow')"
+        :title="t('skills.title')"
+        :description="t('skills.description')"
       />
 
-      <div class="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+      <div class="grid gap-x-8 gap-y-12 border-t border-ink-900 pt-8 sm:grid-cols-2 lg:grid-cols-5">
         <section
           v-for="(group, index) in skillGroups"
           :key="group.id"
-          v-reveal="index * 80"
-          class="rounded-card border border-ink-200 bg-white p-6 shadow-card"
+          v-reveal="index * 60"
           :aria-labelledby="`skills-${group.id}`"
         >
-          <h3 :id="`skills-${group.id}`" class="text-lg font-semibold">
-            {{ group.title }}
+          <h3 :id="`skills-${group.id}`" class="meta text-ink-900">
+            {{ tOr(`skills.group.${group.id}.title`, group.title) }}
           </h3>
-          <p class="mt-1 text-sm text-ink-500">{{ group.description }}</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-500">
+            {{ tOr(`skills.group.${group.id}.description`, group.description) }}
+          </p>
 
-          <ul class="mt-6 grid grid-cols-2 gap-2">
-            <li
-              v-for="skill in group.skills"
-              :key="skill.name"
-              class="flex items-center gap-2.5 rounded-lg bg-ink-50 px-3 py-2.5 text-sm font-medium text-ink-700"
-            >
-              <img
-                v-if="skill.image"
-                :src="skill.image"
-                alt=""
-                width="16"
-                height="16"
-                loading="lazy"
-                class="size-4 shrink-0 object-contain"
+          <ul class="mt-5 space-y-1.5">
+            <li v-for="skill in group.skills" :key="skill.name">
+              <!-- Skills used in a project filter the project index. -->
+              <button
+                v-if="projectsUsing(skill.name).length"
+                type="button"
+                class="group text-left text-lg text-ink-900 transition-colors duration-200 hover:text-brand-600"
+                :title="t('skills.usedIn', { count: projectsUsing(skill.name).length, tech: skill.name })"
+                @click="showProjectsUsing(skill.name)"
               >
-              <Icon
-                v-else-if="skill.icon"
-                :name="skill.icon"
-                class="size-4 shrink-0 text-ink-500"
-                aria-hidden="true"
-              />
-              <span class="leading-snug">{{ skill.name }}</span>
+                <span class="underline decoration-ink-300 decoration-1 underline-offset-4 group-hover:decoration-brand-600">
+                  {{ skill.name }}
+                </span>
+                <sup class="ml-0.5 font-mono text-[10px] text-ink-500 group-hover:text-brand-600">
+                  {{ projectsUsing(skill.name).length }}
+                </sup>
+              </button>
+              <span v-else class="text-lg text-ink-500">{{ skill.name }}</span>
             </li>
           </ul>
         </section>

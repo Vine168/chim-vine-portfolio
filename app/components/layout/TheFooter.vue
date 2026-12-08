@@ -3,28 +3,34 @@ import { socialChannels } from '~/data/contact'
 import { profile } from '~/data/profile'
 
 const year = new Date().getFullYear()
+const { t } = useLocale()
+
+const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 </script>
 
 <template>
-  <footer class="border-t border-ink-200 bg-ink-50">
+  <footer class="px-6 pb-10 sm:px-8">
     <div
-      class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 py-10 sm:px-8 md:flex-row"
+      class="mx-auto flex max-w-6xl flex-col gap-6 border-t border-ink-200 pt-6 md:flex-row md:items-center md:justify-between"
     >
-      <p class="text-sm text-ink-500">
-        © {{ year }} {{ profile.name }}. Built with Nuxt and Tailwind CSS.
-      </p>
+      <p class="meta">© {{ year }} {{ profile.name }} — {{ t('footer.built') }}</p>
 
-      <ul class="flex items-center gap-2">
+      <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <li v-for="channel in socialChannels" :key="channel.label">
-          <a
-            :href="channel.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex size-10 items-center justify-center rounded-md text-ink-500 transition-colors duration-200 hover:bg-white hover:text-brand-700"
-          >
-            <span class="sr-only">{{ channel.label }}</span>
-            <Icon :name="channel.icon" class="size-5" />
+          <a :href="channel.href" target="_blank" rel="noopener noreferrer" class="link no-underline">
+            {{ channel.label }}
           </a>
+        </li>
+        <li>
+          <!-- A button, not #top: case-study pages have no #top anchor. -->
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 text-ink-500 transition-colors duration-200 hover:text-ink-900"
+            @click="scrollToTop"
+          >
+            {{ t('footer.top') }}
+            <Icon name="lucide:arrow-up" class="size-3.5" aria-hidden="true" />
+          </button>
         </li>
       </ul>
     </div>

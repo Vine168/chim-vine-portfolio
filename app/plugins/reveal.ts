@@ -20,6 +20,14 @@ export default defineNuxtPlugin((nuxtApp) => {
             const element = entry.target as HTMLElement
             element.dataset.reveal = 'shown'
             observer?.unobserve(element)
+
+            // Once played, step aside so the element's own transitions
+            // (hover lifts etc.) are not overridden or delayed.
+            const delay = Number.parseFloat(element.style.transitionDelay) || 0
+            setTimeout(() => {
+              element.dataset.reveal = 'done'
+              element.style.transitionDelay = ''
+            }, delay + 650)
           }
         },
         { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },

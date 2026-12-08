@@ -1,36 +1,38 @@
 <script setup lang="ts">
 import { contactChannels } from '~/data/contact'
+
+const { t } = useLocale()
+
+// The email already has its own headline above; list everything else.
+const channels = contactChannels.filter((channel) => channel.labelKey !== 'contact.email')
 </script>
 
 <template>
-  <ul class="space-y-2">
-    <li v-for="channel in contactChannels" :key="channel.label">
-      <!-- Details without an href (the address) render as plain text. -->
-      <component
-        :is="channel.href ? 'a' : 'div'"
-        :href="channel.href"
-        :target="channel.external ? '_blank' : undefined"
-        :rel="channel.external ? 'noopener noreferrer' : undefined"
-        class="group flex items-center gap-4 rounded-lg border border-transparent px-4 py-3"
-        :class="channel.href && 'transition-colors duration-200 hover:border-ink-200 hover:bg-ink-50'"
-      >
-        <Icon
-          :name="channel.icon"
-          class="size-5 shrink-0 text-brand-600"
-          aria-hidden="true"
-        />
-        <span class="min-w-0">
-          <span class="block text-xs font-medium tracking-wide text-ink-500 uppercase">
-            {{ channel.label }}
-          </span>
-          <span
-            class="block text-sm text-ink-800"
-            :class="channel.href && 'truncate group-hover:text-brand-700'"
-          >
-            {{ channel.value }}
-          </span>
-        </span>
-      </component>
-    </li>
-  </ul>
+  <dl class="divide-y divide-ink-200 border-y border-ink-200">
+    <div
+      v-for="channel in channels"
+      :key="channel.label"
+      class="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-4 py-3"
+    >
+      <dt class="meta">{{ t(channel.labelKey) }}</dt>
+      <dd class="min-w-0 text-sm">
+        <a
+          v-if="channel.href"
+          :href="channel.href"
+          :target="channel.external ? '_blank' : undefined"
+          :rel="channel.external ? 'noopener noreferrer' : undefined"
+          class="group inline-flex items-center gap-1.5 text-ink-900 transition-colors duration-200 hover:text-brand-600"
+        >
+          {{ channel.value }}
+          <Icon
+            v-if="channel.external"
+            name="lucide:arrow-up-right"
+            class="size-3.5 text-ink-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600"
+            aria-hidden="true"
+          />
+        </a>
+        <span v-else class="text-ink-900">{{ channel.value }}</span>
+      </dd>
+    </div>
+  </dl>
 </template>

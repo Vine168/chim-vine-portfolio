@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { references } from '~/data/references'
 
+const { t } = useLocale()
+
 // Only promise "on request" while no referee's details are published.
-const description = references.some((person) => person.phone || person.email)
-  ? undefined
-  : 'Contact details are shared on request — send me a message below.'
+const description = computed(() =>
+  references.some((person) => person.phone || person.email)
+    ? undefined
+    : t('references.description'),
+)
 </script>
 
 <template>
@@ -12,48 +16,31 @@ const description = references.some((person) => person.phone || person.email)
     <div class="section-inner">
       <SectionHeader
         id="references-title"
-        eyebrow="References"
-        title="People who can speak to my work"
+        index="06"
+        :eyebrow="t('references.eyebrow')"
+        :title="t('references.title')"
         :description="description"
       />
 
-      <ul class="grid gap-6 md:grid-cols-2">
-        <li v-for="(person, index) in references" :key="person.name" v-reveal="index * 80">
-          <article
-            class="flex h-full gap-4 rounded-card border border-ink-200 bg-white p-6 shadow-card"
-          >
-            <Icon
-              name="lucide:user-round"
-              class="mt-1 size-5 shrink-0 text-brand-600"
-              aria-hidden="true"
-            />
-            <div class="min-w-0">
-              <h3 class="text-lg font-semibold">{{ person.name }}</h3>
-              <p class="mt-1 text-sm font-medium text-brand-700">{{ person.title }}</p>
-              <p class="mt-1 text-sm text-ink-600">{{ person.organization }}</p>
+      <ul class="grid border-t border-ink-900 md:grid-cols-2">
+        <li
+          v-for="(person, index) in references"
+          :key="person.name"
+          v-reveal="index * 80"
+          class="border-b border-ink-200 py-7 md:pr-12 md:even:border-l md:even:pl-12"
+        >
+          <h3 class="text-xl font-medium md:text-2xl">{{ person.name }}</h3>
+          <p class="mt-1 text-ink-600">{{ person.title }}</p>
+          <p class="meta mt-3">{{ person.organization }}</p>
 
-              <ul v-if="person.phone || person.email" class="mt-4 space-y-1.5 text-sm">
-                <li v-if="person.phone" class="flex items-center gap-2.5">
-                  <Icon name="lucide:phone" class="size-4 shrink-0 text-ink-500" aria-hidden="true" />
-                  <a
-                    :href="`tel:${person.phone.replace(/\s/g, '')}`"
-                    class="text-ink-800 transition-colors duration-200 hover:text-brand-700"
-                  >
-                    {{ person.phone }}
-                  </a>
-                </li>
-                <li v-if="person.email" class="flex items-center gap-2.5">
-                  <Icon name="lucide:mail" class="size-4 shrink-0 text-ink-500" aria-hidden="true" />
-                  <a
-                    :href="`mailto:${person.email}`"
-                    class="truncate text-ink-800 transition-colors duration-200 hover:text-brand-700"
-                  >
-                    {{ person.email }}
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </article>
+          <ul v-if="person.phone || person.email" class="mt-4 space-y-1 text-sm">
+            <li v-if="person.phone">
+              <a :href="`tel:${person.phone.replace(/\s/g, '')}`" class="link">{{ person.phone }}</a>
+            </li>
+            <li v-if="person.email">
+              <a :href="`mailto:${person.email}`" class="link">{{ person.email }}</a>
+            </li>
+          </ul>
         </li>
       </ul>
     </div>

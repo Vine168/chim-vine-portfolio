@@ -24,6 +24,7 @@ useSeoMeta({
 
 // Structured data lets search engines render a person/knowledge panel entry.
 useHead({
+  link: [{ rel: 'canonical', href: siteUrl }],
   script: [
     {
       type: 'application/ld+json',
@@ -57,6 +58,7 @@ useHead({
   <div>
     <HeroSection />
     <AboutSection />
+    <ProjectsSection />
     <ExperienceSection />
     <SkillsSection />
     <EducationSection />

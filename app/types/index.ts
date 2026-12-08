@@ -1,6 +1,9 @@
+import type { MessageKey } from '../i18n/en'
+
 export interface NavItem {
   id: string
-  label: string
+  /** Key into the i18n messages, e.g. `nav.about`. */
+  labelKey: MessageKey
 }
 
 export interface Profile {
@@ -10,14 +13,9 @@ export interface Profile {
   summary: string[]
   location: string
   availability: string
-  portrait: string
+  /** Square portrait shown in the hero and used as the Open Graph image. */
   heroPortrait: string
-  facts: Fact[]
-}
-
-export interface Fact {
-  icon: string
-  label: string
+  github: string
 }
 
 export interface Education {
@@ -32,20 +30,66 @@ export interface Education {
   achievements: string[]
 }
 
-export interface Experience {
+/** How a project is pictured on its card and case-study header. */
+export interface Cover {
+  /** Image in public/. Leave out to show `icon` instead. */
+  src?: string
+  /** `cover` crops photos to fill; `contain` shows logos whole. */
+  fit: 'cover' | 'contain'
+  /** Any CSS background, shown behind logos and icons. */
+  background: string
+  icon?: string
+  /** Logos that are small or square look better smaller than the frame. */
+  compact?: boolean
+  /** Wide banners fill the frame's width instead of being inset. */
+  wide?: boolean
+}
+
+export interface ArchitectureLayer {
+  label: string
+  nodes: string[]
+}
+
+export interface CaseStudy {
+  /** One line for the project card. */
+  tagline: string
+  /** The brief: what the product is and what it needed. */
+  context: string
+  architecture: ArchitectureLayer[]
+  featured?: boolean
+  links?: { label: string; href: string; icon: string }[]
+  /** Screenshots in public/. The gallery only renders when there are some. */
+  screenshots?: { src: string; alt: string; caption?: string }[]
+}
+
+/** One project or engagement inside an experience group. */
+export interface ExperienceItem {
   id: string
   period: string
-  company: string
   role: string
   project: string
   summary: string
   stack: string[]
   highlights: string[]
-  // A photo or screenshot in public/ (cropped to fill), a `logo` in public/
-  // (shown whole), or an Iconify `icon` for work with no image to show.
-  image?: string
-  logo?: string
-  icon?: string
+  cover?: Cover
+  /** Items with a case study get a project card and a /projects/<id> page. */
+  caseStudy?: CaseStudy
+}
+
+/** An employer (or self-directed work) and the projects done there. */
+export interface ExperienceGroup {
+  id: string
+  company: string
+  role: string
+  period: string
+  summary?: string
+  icon: string
+  items: ExperienceItem[]
+}
+
+export interface Project extends ExperienceItem {
+  company: string
+  caseStudy: CaseStudy
 }
 
 export interface Skill {
@@ -63,6 +107,8 @@ export interface SkillGroup {
 }
 
 export interface ContactChannel {
+  /** Key into the i18n messages for the visible label. */
+  labelKey: MessageKey
   label: string
   value: string
   // Omitted for details that are not a link, such as the address.

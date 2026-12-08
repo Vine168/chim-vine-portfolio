@@ -1,13 +1,16 @@
 import type { NavItem, Profile } from '../types'
 
 export const navigation: NavItem[] = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'about', labelKey: 'nav.about' },
+  { id: 'projects', labelKey: 'nav.projects' },
+  { id: 'experience', labelKey: 'nav.experience' },
+  { id: 'skills', labelKey: 'nav.skills' },
+  { id: 'education', labelKey: 'nav.education' },
+  { id: 'contact', labelKey: 'nav.contact' },
 ]
 
+// English source text. The Khmer versions of the visible strings live in
+// app/i18n/km.ts; this file stays English because it also feeds the SEO tags.
 export const profile: Profile = {
   name: 'Chim Vine',
   role: 'Full-Stack Developer',
@@ -19,12 +22,6 @@ export const profile: Profile = {
   ],
   location: 'Phnom Penh, Cambodia',
   availability: 'Open to full-stack and frontend roles',
-  portrait: '/profile.jpg',
-  heroPortrait: '/profile-main.png',
-  facts: [
-    { icon: 'lucide:map-pin', label: 'Phnom Penh, Cambodia' },
-    { icon: 'lucide:graduation-cap', label: 'Bachelor of Computer Science, CADT' },
-    { icon: 'lucide:code-2', label: 'Full-stack: React / NestJS / PostgreSQL' },
-    { icon: 'lucide:languages', label: 'Khmer (native), English (professional)' },
-  ],
+  heroPortrait: '/profile-hero.jpg',
+  github: 'https://github.com/Vine168',
 }

@@ -1,21 +1,34 @@
 import tailwindcss from '@tailwindcss/vite'
-import { contactChannels } from './app/data/contact'
-import { experiences } from './app/data/experience'
-import { profile } from './app/data/profile'
-import { skillGroups } from './app/data/skills'
+import { contactChannels, email } from './app/data/contact'
+import { projects } from './app/data/projects'
+import { themeBootScript } from './shared/theme'
 
-// Icon names that come from data files are invisible to the static scanner,
-// so they are collected here and pre-bundled with the scanned ones.
+// Icon names that come from data files, or are picked in script, are invisible
+// to the static scanner, so they are collected here and pre-bundled with the
+// scanned ones.
 const dataIcons = [
-  ...profile.facts.map((fact) => fact.icon),
   ...contactChannels.map((channel) => channel.icon),
-  // Skills that ship their logo as a file in public/ have no icon to bundle.
-  ...skillGroups.flatMap((group) => group.skills.flatMap((skill) => skill.icon ?? [])),
-  ...experiences.flatMap((item) => item.icon ?? []),
+  ...projects.flatMap((project) => [
+    ...(project.cover?.icon ? [project.cover.icon] : []),
+    ...(project.caseStudy.links?.map((link) => link.icon) ?? []),
+  ]),
+  // Command palette and theme toggle.
+  'lucide:house',
+  'lucide:hash',
+  'lucide:folder-git-2',
+  'lucide:sun',
+  'lucide:moon',
+  'lucide:languages',
+  'lucide:copy',
+  'lucide:corner-down-left',
+  'lucide:loader-circle',
+  'lucide:send',
 ]
 
 // Set NUXT_PUBLIC_SITE_URL in the deployment environment to the real domain.
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://chim-vine-portfolio.vercel.app'
+
+const projectRoutes = projects.map((project) => `/projects/${project.id}`)
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -24,7 +37,6 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/image',
     '@nuxt/icon',
-    '@nuxt/fonts',
     '@nuxtjs/sitemap',
     '@nuxtjs/robots',
   ],
@@ -45,22 +57,28 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Server-only; set as NUXT_RESEND_API_KEY / NUXT_CONTACT_TO / NUXT_CONTACT_FROM.
+    // Without an API key the contact form falls back to the visitor's mail client.
+    resendApiKey: '',
+    contactTo: email,
+    contactFrom: 'Portfolio <onboarding@resend.dev>',
     public: { siteUrl },
   },
 
   app: {
     head: {
-      htmlAttrs: { lang: 'en' },
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/favicon.png' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-        { rel: 'canonical', href: siteUrl },
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'theme-color', content: '#059669' },
+        { name: 'theme-color', content: '#f6f5f1', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#121210', media: '(prefers-color-scheme: dark)' },
       ],
+      // Runs before first paint: applies the saved / OS theme without a flash.
+      script: [{ innerHTML: themeBootScript, tagPosition: 'head' }],
     },
   },
 
@@ -70,10 +88,6 @@ export default defineNuxtConfig({
     mode: 'svg',
     provider: 'none',
     clientBundle: { scan: true, icons: dataIcons, sizeLimitKb: 256 },
-  },
-
-  fonts: {
-    families: [{ name: 'Inter', provider: 'google', weights: [400, 500, 600, 700] }],
   },
 
   // Pinned to IPX. Left on "auto", @nuxt/image switches to Vercel's runtime
@@ -86,9 +100,14 @@ export default defineNuxtConfig({
     densities: [1, 2],
   },
 
-  // Single-page site: prerender to static HTML so crawlers get full markup.
+  // Every page is prerendered to static HTML (crawlers get full markup); only
+  // /api/contact runs as a serverless function.
   nitro: {
-    prerender: { crawlLinks: true, routes: ['/', '/404.html'] },
+    prerender: { crawlLinks: true, routes: ['/', '/404.html', ...projectRoutes] },
+  },
+
+  sitemap: {
+    urls: projectRoutes,
   },
 
   typescript: {
