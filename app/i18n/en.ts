@@ -112,6 +112,8 @@ export const en = {
   'form.sent': 'Thanks — your message is on its way. I’ll reply by email.',
   'form.mailto': 'Your email app should now be open with the message ready to send.',
   'form.failed': 'Something went wrong sending that. Please email me directly at {email}.',
+  'form.limited': 'You’ve sent a few messages already. Please try again in a few minutes, or email me directly at {email}.',
+  'form.unverified': 'I couldn’t confirm you’re not a bot. Please try again, or email me directly at {email}.',
   'form.errorName': 'Please enter your name.',
   'form.errorEmail': 'Please enter your email address.',
   'form.errorEmailInvalid': 'Please enter a valid email address.',

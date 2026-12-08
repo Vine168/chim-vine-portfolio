@@ -3,7 +3,22 @@ import { CONTACT_LIMITS } from '#shared/contact'
 import { email } from '~/data/contact'
 
 const { t } = useLocale()
-const { fields, errors, status, submit } = useContactForm()
+const turnstileContainer = useTemplateRef<HTMLElement>('turnstileBox')
+const turnstile = useTurnstile(turnstileContainer)
+const { fields, errors, status, submit } = useContactForm({
+  turnstileToken: turnstile.token,
+  onAttempt: turnstile.reset,
+})
+
+const problem = computed(() =>
+  status.value === 'limited'
+    ? t('form.limited', { email })
+    : status.value === 'unverified'
+      ? t('form.unverified', { email })
+      : status.value === 'failed'
+        ? t('form.failed', { email })
+        : '',
+)
 
 // Underline-only fields: they read as part of the page, not a boxed widget.
 const inputClass =
@@ -85,6 +100,9 @@ const errorText = (field: 'name' | 'email' | 'message') => {
       <input id="contact-website" v-model="fields.website" type="text" tabindex="-1" autocomplete="off" />
     </div>
 
+    <!-- Turnstile check; empty unless a visitor looks suspicious. -->
+    <div v-if="turnstile.enabled" ref="turnstileBox" />
+
     <BaseButton type="submit" :disabled="status === 'sending'">
       <Icon
         v-if="status === 'sending'"
@@ -107,11 +125,11 @@ const errorText = (field: 'name' | 'email' | 'message') => {
       {{ status === 'sent' ? t('form.sent') : t('form.mailto') }}
     </p>
     <p
-      v-else-if="status === 'failed'"
+      v-else-if="problem"
       role="alert"
       class="border-l-2 border-red-600 pl-4 text-sm text-red-700 dark:text-red-400"
     >
-      {{ t('form.failed', { email }) }}
+      {{ problem }}
     </p>
   </form>
 </template>
