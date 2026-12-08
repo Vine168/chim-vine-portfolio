@@ -47,11 +47,19 @@ Environment variables (see `.env.example`):
 | `NUXT_RESEND_API_KEY`  | Enables the contact form's email delivery (from resend.com)             |
 | `NUXT_CONTACT_TO`      | Inbox that receives messages (defaults to the email in `data/contact`)  |
 | `NUXT_CONTACT_FROM`    | Sender on a domain verified in Resend, e.g. `Portfolio <hi@domain.com>` |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional Cloudflare Turnstile check (set with the secret key) |
+| `NUXT_TURNSTILE_SECRET_KEY`      | Optional; verifies the Turnstile token on the server          |
 
 Without `NUXT_RESEND_API_KEY` the API answers 503 and the form opens the
 visitor's mail client instead, so messages are never silently lost. Resend's
 default sender (`onboarding@resend.dev`) only delivers to the email address of
 the Resend account itself.
+
+Spam protection on `/api/contact`: a hidden honeypot field, a minimum fill time
+(submissions under 3 seconds are dropped), and in-memory rate limits (3 messages
+per visitor per 10 minutes, 20 per hour overall; per serverless instance, so
+best effort). Turnstile is added on top when both of its keys are set; the site
+key is built into the static pages, so redeploy after changing it.
 
 ## Editing content
 

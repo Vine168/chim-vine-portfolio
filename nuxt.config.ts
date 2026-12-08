@@ -62,7 +62,10 @@ export default defineNuxtConfig({
     resendApiKey: '',
     contactTo: email,
     contactFrom: 'Portfolio <onboarding@resend.dev>',
-    public: { siteUrl },
+    // Optional Cloudflare Turnstile check on the contact form; set both keys
+    // (NUXT_TURNSTILE_SECRET_KEY / NUXT_PUBLIC_TURNSTILE_SITE_KEY) or neither.
+    turnstileSecretKey: '',
+    public: { siteUrl, turnstileSiteKey: '' },
   },
 
   app: {
