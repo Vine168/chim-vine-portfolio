@@ -5,7 +5,9 @@ import { skillGroups } from '~/data/skills'
 
 const siteUrl = useRuntimeConfig().public.siteUrl
 const description = `${profile.name} — ${profile.role} in ${profile.location}. ${profile.headline}`
-const ogImage = `${siteUrl}${profile.heroPortrait}`
+const portrait = `${siteUrl}${profile.heroPortrait}`
+// Link-preview card, generated at build time by scripts/og-images.mjs.
+const ogImage = `${siteUrl}/og/home.png`
 
 useSeoMeta({
   title: `${profile.name} — ${profile.role}`,
@@ -15,7 +17,9 @@ useSeoMeta({
   ogType: 'profile',
   ogUrl: siteUrl,
   ogImage,
-  ogImageAlt: `Portrait of ${profile.name}`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: `${profile.name} — ${profile.role}`,
   twitterCard: 'summary_large_image',
   twitterTitle: `${profile.name} — ${profile.role}`,
   twitterDescription: description,
@@ -34,7 +38,7 @@ useHead({
         name: profile.name,
         jobTitle: profile.role,
         description,
-        image: ogImage,
+        image: portrait,
         url: siteUrl,
         email: `mailto:${contactChannels[0]?.value}`,
         address: {

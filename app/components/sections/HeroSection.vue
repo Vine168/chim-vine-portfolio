@@ -3,8 +3,10 @@ import { profile } from '~/data/profile'
 import { projects } from '~/data/projects'
 
 const { t, locale } = useLocale()
+const { pick, morph } = useProjectMorph()
 const { open: openPalette, modKey } = useCommandPalette()
 const time = usePhnomPenhTime()
+const cvUrl = useRuntimeConfig().public.cvUrl
 
 // "or press {key} to explore", split around the key so it can render as <kbd>s.
 const exploreHint = computed(() => t('hero.explore', { key: '\u0000' }).split('\u0000'))
@@ -29,9 +31,9 @@ const selected = projects.slice(0, 4)
           </span>
         </p>
 
+        <!-- No v-reveal: this is the page's largest paint, so it shows at once. -->
         <h1
           id="hero-title"
-          v-reveal="80"
           class="mt-8 max-w-[18ch] font-medium md:mt-10"
           :class="
             locale === 'km'
@@ -59,6 +61,15 @@ const selected = projects.slice(0, 4)
               />
             </BaseButton>
             <BaseButton to="/#contact" variant="secondary">{{ t('hero.ctaContact') }}</BaseButton>
+            <a
+              v-if="cvUrl"
+              :href="cvUrl"
+              download="Chim-Vine-CV.pdf"
+              class="link ml-2 inline-flex items-center gap-1.5 text-sm"
+            >
+              <Icon name="lucide:file-down" class="size-4" aria-hidden="true" />
+              {{ t('cv.download') }}
+            </a>
           </div>
         </div>
       </div>
@@ -82,8 +93,12 @@ const selected = projects.slice(0, 4)
             <NuxtLink
               :to="`/projects/${project.id}`"
               class="group flex items-baseline justify-between gap-3 text-ink-900"
+              @click="pick(project.id, 'hero')"
             >
-              <span class="transition-colors duration-200 group-hover:text-brand-600">
+              <span
+                :style="morph(project.id, 'hero')"
+                class="inline-block transition-colors duration-200 group-hover:text-brand-600"
+              >
                 {{ project.project }}
               </span>
               <Icon

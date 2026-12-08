@@ -49,6 +49,8 @@ Environment variables (see `.env.example`):
 | `NUXT_CONTACT_FROM`    | Sender on a domain verified in Resend, e.g. `Portfolio <hi@domain.com>` |
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional Cloudflare Turnstile check (set with the secret key) |
 | `NUXT_TURNSTILE_SECRET_KEY`      | Optional; verifies the Turnstile token on the server          |
+| `NUXT_TELEGRAM_BOT_TOKEN`        | Optional Telegram alert per message (token from @BotFather)   |
+| `NUXT_TELEGRAM_CHAT_ID`          | Optional; your chat id with that bot                          |
 
 Without `NUXT_RESEND_API_KEY` the API answers 503 and the form opens the
 visitor's mail client instead, so messages are never silently lost. Resend's
@@ -60,6 +62,20 @@ Spam protection on `/api/contact`: a hidden honeypot field, a minimum fill time
 per visitor per 10 minutes, 20 per hour overall; per serverless instance, so
 best effort). Turnstile is added on top when both of its keys are set; the site
 key is built into the static pages, so redeploy after changing it.
+
+Delivery: each message goes by email (Resend) and/or Telegram, whichever is
+configured; the send succeeds if at least one channel delivers.
+
+## Link previews, CV and page transitions
+
+- **Link previews:** `npm run og` (also run by `npm run build`) renders a
+  1200×630 card per project plus one for the home page into `public/og/`
+  (`scripts/og-images.mjs`). They are generated, not committed.
+- **CV download:** put the PDF at `public/files/chim-vine-cv.pdf`; the download
+  buttons (hero, contact section, ⌘K menu) appear on the next build.
+- **Page transitions:** View Transitions (`experimental.viewTransition`); a
+  clicked project title glides into the case-study heading
+  (`composables/useProjectMorph.ts`).
 
 ## Editing content
 

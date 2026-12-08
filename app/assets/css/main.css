@@ -39,7 +39,7 @@
   --color-ink-100: #e8e5dd;
   --color-ink-200: #dcd8ce;
   --color-ink-300: #c6c1b5;
-  --color-ink-400: #9e998d;
+  --color-ink-400: #8a857a;
   --color-ink-500: #6e6a61;
   --color-ink-600: #55524b;
   --color-ink-700: #3c3a35;
@@ -72,7 +72,7 @@
   --color-ink-100: #22211e;
   --color-ink-200: #2f2e2a;
   --color-ink-300: #403e39;
-  --color-ink-400: #615e57;
+  --color-ink-400: #6e6a62;
   --color-ink-500: #8f8b81;
   --color-ink-600: #afaba1;
   --color-ink-700: #cdc9bf;
@@ -130,8 +130,11 @@
 
 @layer components {
   /* Shared page rhythm. */
+  /* Anchor jumps land the section heading ~2rem below the fixed header: the
+     negative margin cancels most of the section's own top padding, on top of
+     the 5rem scroll-padding on <html>. */
   .section {
-    @apply scroll-mt-16 px-6 py-20 sm:px-8 md:py-28;
+    @apply -scroll-mt-16 px-6 py-20 sm:px-8 md:-scroll-mt-24 md:py-28;
   }
 
   .section-inner {
@@ -177,4 +180,26 @@
       opacity 0.7s ease-out,
       transform 0.7s var(--ease-out-expo);
   }
+}
+
+/* Page transitions (experimental.viewTransition in nuxt.config.ts). The page
+   cross-fades quickly; a clicked project title glides into the case-study
+   heading (composables/useProjectMorph.ts); the header stays put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
+::view-transition-group(project-title) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+/* Keep the text's proportions while it scales, rather than stretching it. */
+::view-transition-old(project-title),
+::view-transition-new(project-title) {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
 }

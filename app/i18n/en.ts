@@ -37,6 +37,7 @@ export const en = {
   'hero.selected': 'Selected work',
   'hero.ctaProjects': 'View projects',
   'hero.ctaContact': 'Get in touch',
+  'cv.download': 'Download CV',
   'hero.explore': 'or press {key} to explore',
 
   'about.eyebrow': 'About',

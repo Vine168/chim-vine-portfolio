@@ -4,6 +4,7 @@ import { profile } from '~/data/profile'
 
 const route = useRoute()
 const { t, locale } = useLocale()
+const { pick, morph } = useProjectMorph()
 
 const slug = computed(() => String(route.params.slug))
 const project = computed(() => findProject(slug.value))
@@ -24,7 +25,12 @@ useSeoMeta({
   ogDescription: () => project.value!.caseStudy.tagline,
   ogType: 'article',
   ogUrl: () => `${siteUrl}/projects/${slug.value}`,
-  ogImage: () => `${siteUrl}${project.value!.cover?.src ?? profile.heroPortrait}`,
+  // Link-preview card, generated at build time by scripts/og-images.mjs.
+  ogImage: () => `${siteUrl}/og/${slug.value}.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: () => `${project.value!.project} — case study by ${profile.name}`,
+  twitterImage: () => `${siteUrl}/og/${slug.value}.png`,
   twitterCard: 'summary_large_image',
 })
 
@@ -62,7 +68,11 @@ const row = 'grid gap-4 border-t border-ink-200 py-10 md:grid-cols-[180px_minmax
           <span class="text-ink-900">{{ String(index + 1).padStart(2, '0') }}</span>
           — {{ t('projects.caseStudy') }}
         </p>
-        <h1 v-reveal="60" class="mt-4 max-w-4xl text-5xl leading-[1.02] font-medium md:text-7xl">
+        <!-- No v-reveal: the title arrives by morphing from the clicked link. -->
+        <h1
+          :style="morph(project.id, 'case')"
+          class="mt-4 w-fit max-w-4xl text-5xl leading-[1.02] font-medium md:text-7xl"
+        >
           {{ project.project }}
         </h1>
         <p v-reveal="120" class="mt-6 max-w-2xl text-xl leading-snug text-ink-500 md:text-2xl">
@@ -174,10 +184,12 @@ const row = 'grid gap-4 border-t border-ink-200 py-10 md:grid-cols-[180px_minmax
       <NuxtLink
         :to="`/projects/${next.id}`"
         class="group mt-6 block border-t border-ink-900 py-10 md:py-16"
+        @click="pick(next.id, 'next')"
       >
         <span class="meta">{{ t('case.next') }}</span>
         <span class="mt-4 flex items-center justify-between gap-6">
           <span
+            :style="morph(next.id, 'next')"
             class="text-4xl leading-[1.05] font-medium tracking-tight text-ink-900 transition-colors duration-300 group-hover:text-brand-600 md:text-7xl"
           >
             {{ next.project }}

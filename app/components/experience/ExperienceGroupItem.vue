@@ -3,6 +3,7 @@ import type { ExperienceGroup } from '~/types'
 
 const { group } = defineProps<{ group: ExperienceGroup }>()
 const { t } = useLocale()
+const { pick, morph } = useProjectMorph()
 
 const single = computed(() => group.items.length === 1 ? group.items[0] : null)
 </script>
@@ -34,15 +35,23 @@ const single = computed(() => group.items.length === 1 ? group.items[0] : null)
               v-if="item.caseStudy"
               :to="`/projects/${item.id}`"
               class="group flex items-baseline justify-between gap-4 py-2.5"
+              @click="pick(item.id, 'experience')"
             >
               <span class="min-w-0">
-                <span class="text-ink-900 transition-colors duration-200 group-hover:text-brand-600">
+                <span
+                  :style="morph(item.id, 'experience')"
+                  class="inline-block text-ink-900 transition-colors duration-200 group-hover:text-brand-600"
+                >
                   {{ item.project }}
                 </span>
-                <span v-if="item.role !== group.role" class="meta ml-2">{{ item.role }}</span>
+                <span v-if="item.role !== group.role" class="meta block whitespace-nowrap sm:ml-2 sm:inline">{{ item.role }}</span>
+                <!-- Phones: dates under the name, so the name keeps the full width. -->
+                <span v-if="item.period !== group.period" class="meta block tabular-nums sm:hidden">
+                  {{ item.period }}
+                </span>
               </span>
               <span class="meta flex shrink-0 items-center gap-2 tabular-nums">
-                <span v-if="item.period !== group.period">{{ item.period }}</span>
+                <span v-if="item.period !== group.period" class="hidden sm:inline">{{ item.period }}</span>
                 <Icon
                   name="lucide:arrow-up-right"
                   class="size-3.5 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600"

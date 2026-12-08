@@ -20,6 +20,7 @@ const { theme, toggleTheme } = useTheme()
 const { show: showToast } = useToast()
 const { lock, unlock } = useScrollLock()
 const route = useRoute()
+const cvUrl = useRuntimeConfig().public.cvUrl
 
 const query = ref('')
 const activeIndex = ref(0)
@@ -85,6 +86,23 @@ const commands = computed<Command[]>(() => [
       }
     },
   },
+  ...(cvUrl
+    ? [
+        {
+          id: 'cv',
+          group: 'actions',
+          label: t('cv.download'),
+          detail: 'PDF',
+          icon: 'lucide:file-down',
+          run: () => {
+            const link = document.createElement('a')
+            link.href = cvUrl
+            link.download = 'Chim-Vine-CV.pdf'
+            link.click()
+          },
+        } satisfies Command,
+      ]
+    : []),
   ...socialChannels.map<Command>((channel) => ({
     id: `link-${channel.label}`,
     group: 'links',

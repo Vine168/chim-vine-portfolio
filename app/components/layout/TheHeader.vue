@@ -41,12 +41,12 @@ onBeforeUnmount(() => {
 })
 
 const control =
-  'inline-flex h-8 items-center justify-center rounded-full px-2.5 text-ink-600 transition-colors duration-200 hover:text-ink-900'
+  'inline-flex h-10 min-w-10 items-center justify-center rounded-full px-2.5 text-ink-600 transition-colors duration-200 hover:text-ink-900 sm:h-8 sm:min-w-0'
 </script>
 
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300"
+    class="fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 [view-transition-name:site-header]"
     :class="
       isScrolled || isMenuOpen
         ? 'border-ink-200 bg-surface/85 backdrop-blur-md'
@@ -56,7 +56,7 @@ const control =
     <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6 sm:px-8">
       <NuxtLink
         to="/"
-        class="text-[15px] font-semibold tracking-tight text-ink-900"
+        class="-my-2 py-2 text-[15px] font-semibold tracking-tight text-ink-900"
         @click="closeMenu"
       >
         {{ profile.name }}

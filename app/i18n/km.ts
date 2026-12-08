@@ -41,6 +41,7 @@ export const km: Record<MessageKey, string> & Record<string, string> = {
   'hero.selected': 'ស្នាដៃជ្រើសរើស',
   'hero.ctaProjects': 'មើលគម្រោង',
   'hero.ctaContact': 'ទាក់ទងមកខ្ញុំ',
+  'cv.download': 'ទាញយក CV',
   'hero.explore': 'ឬចុច {key} ដើម្បីរុករក',
 
   'about.eyebrow': 'អំពីខ្ញុំ',

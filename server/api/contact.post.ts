@@ -19,6 +19,24 @@ const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 const perVisitor = createRateLimiter(3, 10 * 60_000)
 const overall = createRateLimiter(20, 60 * 60_000)
 
+/** Sends the message as plain text (no parse mode, so nothing to escape). */
+async function sendTelegram(token: string, chatId: string, text: string) {
+  try {
+    await $fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      body: { chat_id: chatId, text, disable_web_page_preview: true },
+    })
+  } catch (error) {
+    // Rethrow without the request URL: it contains the bot token, and this
+    // error ends up in the deployment logs.
+    const { statusCode, data } = error as { statusCode?: number; data?: { description?: string } }
+    throw new Error(`Telegram sendMessage failed (${statusCode ?? 'network'}): ${data?.description ?? ''}`)
+  }
+}
+
+/** Telegram caps a message at 4096 characters; leave room for the header. */
+const TELEGRAM_MESSAGE_MAX = 3500
+
 /** Asks Cloudflare whether a Turnstile token is genuine and unused. */
 async function verifyTurnstile(token: string, secret: string, ip?: string) {
   if (!token) return false
@@ -35,15 +53,21 @@ async function verifyTurnstile(token: string, secret: string, ip?: string) {
 }
 
 /**
- * Contact form → email, via Resend's HTTP API (no SDK dependency).
+ * Contact form → email (Resend) and/or a Telegram notification. Each channel
+ * is used when configured; the send succeeds if at least one delivers. With
+ * neither configured this returns 503 and the form falls back to opening the
+ * visitor's mail client.
  *
- * Configure in the deployment environment:
- *   NUXT_RESEND_API_KEY   required; without it this returns 503 and the form
- *                         falls back to opening the visitor's mail client
+ * Email (Resend's HTTP API, no SDK dependency):
+ *   NUXT_RESEND_API_KEY   enables email delivery
  *   NUXT_CONTACT_TO       inbox that receives messages (defaults to the site email)
  *   NUXT_CONTACT_FROM     verified sender, e.g. "Portfolio <hello@your-domain.com>".
  *                         Resend's default onboarding@resend.dev only delivers
  *                         to the Resend account's own address.
+ *
+ * Telegram (a bot that messages you; see README for setup):
+ *   NUXT_TELEGRAM_BOT_TOKEN   token from @BotFather
+ *   NUXT_TELEGRAM_CHAT_ID     your chat id with the bot
  *
  * Optional spam protection (Cloudflare Turnstile); set both or neither:
  *   NUXT_PUBLIC_TURNSTILE_SITE_KEY   shown to the browser to render the check
@@ -78,7 +102,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const config = useRuntimeConfig(event)
-  if (!config.resendApiKey) {
+  const emailEnabled = Boolean(config.resendApiKey)
+  const telegramEnabled = Boolean(config.telegramBotToken && config.telegramChatId)
+  if (!emailEnabled && !telegramEnabled) {
     throw createError({ statusCode: 503, statusMessage: 'Contact form is not configured' })
   }
 
@@ -98,20 +124,43 @@ export default defineEventHandler(async (event) => {
   // Strip line breaks so a crafted name cannot inject extra email headers.
   const safeName = name.replace(/[\r\n]+/g, ' ')
 
-  try {
-    await $fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${config.resendApiKey}` },
-      body: {
-        from: config.contactFrom,
-        to: [config.contactTo],
-        reply_to: email,
-        subject: `Portfolio enquiry from ${safeName}`,
-        text: `${message}\n\n—\n${safeName}\n${email}`,
-      },
-    })
-  } catch (error) {
-    console.error('[contact] Resend request failed', error)
+  const deliveries: Promise<unknown>[] = []
+
+  if (emailEnabled) {
+    deliveries.push(
+      $fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${config.resendApiKey}` },
+        body: {
+          from: config.contactFrom,
+          to: [config.contactTo],
+          reply_to: email,
+          subject: `Portfolio enquiry from ${safeName}`,
+          text: `${message}\n\n—\n${safeName}\n${email}`,
+        },
+      }),
+    )
+  }
+
+  if (telegramEnabled) {
+    const preview =
+      message.length > TELEGRAM_MESSAGE_MAX
+        ? `${message.slice(0, TELEGRAM_MESSAGE_MAX)}… (cut short; full text by email)`
+        : message
+    deliveries.push(
+      sendTelegram(
+        config.telegramBotToken,
+        config.telegramChatId,
+        `📬 New portfolio message\n\nFrom: ${safeName}\nEmail: ${email}\n\n${preview}`,
+      ),
+    )
+  }
+
+  const results = await Promise.allSettled(deliveries)
+  const failures = results.filter((result) => result.status === 'rejected')
+  for (const failure of failures) console.error('[contact] delivery failed', failure.reason)
+
+  if (failures.length === results.length) {
     throw createError({ statusCode: 502, statusMessage: 'Could not send the message' })
   }
 

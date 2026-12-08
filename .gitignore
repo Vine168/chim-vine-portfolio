@@ -5,6 +5,9 @@
 dist
 dist-ssr
 
+# Link-preview images, generated before each build (scripts/og-images.mjs)
+public/og
+
 # Vercel
 .vercel
 

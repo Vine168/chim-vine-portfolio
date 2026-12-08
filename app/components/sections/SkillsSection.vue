@@ -31,7 +31,8 @@ const { showProjectsUsing } = useProjectFilter()
             {{ tOr(`skills.group.${group.id}.description`, group.description) }}
           </p>
 
-          <ul class="mt-5 space-y-1.5">
+          <!-- Phones: skills flow side by side; wider screens: one per line. -->
+          <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 sm:block sm:space-y-1.5">
             <li v-for="skill in group.skills" :key="skill.name">
               <!-- Skills used in a project filter the project index. -->
               <button

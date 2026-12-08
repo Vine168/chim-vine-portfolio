@@ -39,11 +39,11 @@ const facts = computed<Fact[]>(() => [
             :src="profile.heroPortrait"
             :alt="`Portrait of ${profile.name}`"
             width="360"
-            height="450"
+            height="360"
             sizes="192px md:180px"
             format="webp"
             loading="lazy"
-            class="aspect-[4/5] w-full rounded-sm object-cover grayscale transition-[filter] duration-500 hover:grayscale-0"
+            class="aspect-square w-full rounded-sm object-cover grayscale transition-[filter] duration-500 hover:grayscale-0"
           />
         </div>
 

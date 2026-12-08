@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
 import { contactChannels, email } from './app/data/contact'
 import { projects } from './app/data/projects'
@@ -23,10 +24,16 @@ const dataIcons = [
   'lucide:corner-down-left',
   'lucide:loader-circle',
   'lucide:send',
+  'lucide:file-down',
 ]
 
 // Set NUXT_PUBLIC_SITE_URL in the deployment environment to the real domain.
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://chim-vine-portfolio.vercel.app'
+
+// CV download: drop the PDF at this path and the buttons appear on the next
+// build (hero, contact section, ⌘K menu). Without the file they stay hidden.
+const cvPath = '/files/chim-vine-cv.pdf'
+const cvUrl = existsSync(new URL(`./public${cvPath}`, import.meta.url)) ? cvPath : ''
 
 const projectRoutes = projects.map((project) => `/projects/${project.id}`)
 
@@ -65,7 +72,10 @@ export default defineNuxtConfig({
     // Optional Cloudflare Turnstile check on the contact form; set both keys
     // (NUXT_TURNSTILE_SECRET_KEY / NUXT_PUBLIC_TURNSTILE_SITE_KEY) or neither.
     turnstileSecretKey: '',
-    public: { siteUrl, turnstileSiteKey: '' },
+    // Optional Telegram notification for each contact message.
+    telegramBotToken: '',
+    telegramChatId: '',
+    public: { siteUrl, turnstileSiteKey: '', cvUrl },
   },
 
   app: {
@@ -115,5 +125,12 @@ export default defineNuxtConfig({
 
   typescript: {
     strict: true,
+  },
+
+  // Cross-fades between pages and lets a project title glide into its case
+  // study (composables/useProjectMorph.ts). Skipped for reduced motion and in
+  // browsers without the View Transitions API.
+  experimental: {
+    viewTransition: true,
   },
 })

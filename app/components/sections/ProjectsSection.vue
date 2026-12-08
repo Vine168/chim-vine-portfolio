@@ -3,6 +3,7 @@ import type { Project } from '~/types'
 import { projects, projectTechnologies, projectsUsing } from '~/data/projects'
 
 const { t } = useLocale()
+const { pick, morph } = useProjectMorph()
 const { tech: activeTech, clear } = useProjectFilter()
 
 // Chips for technologies shared by 2+ projects keep the row short; a one-off
@@ -143,6 +144,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
             :to="`/projects/${project.id}`"
             class="group grid gap-4 py-6 md:grid-cols-[48px_minmax(0,1.15fr)_minmax(0,1fr)_150px] md:items-baseline md:gap-8 md:py-8"
             @pointerenter="enter(project, $event)"
+            @click="pick(project.id, 'list')"
           >
             <ProjectCover
               :cover="project.cover"
@@ -153,7 +155,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
             <span class="meta hidden md:block">{{ String(index + 1).padStart(2, '0') }}</span>
 
             <h3
-              class="text-2xl font-medium transition-[color,translate] duration-300 ease-[var(--ease-out-expo)] group-hover:text-brand-600 md:text-3xl md:group-hover:translate-x-2"
+              :style="morph(project.id, 'list')"
+              class="w-fit text-2xl font-medium transition-[color,translate] duration-300 ease-[var(--ease-out-expo)] group-hover:text-brand-600 md:text-3xl md:group-hover:translate-x-2"
             >
               {{ project.project }}
             </h3>
