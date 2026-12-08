@@ -10,14 +10,18 @@ const { t } = useLocale()
   <BaseModal :open="Boolean(item)" labelled-by="education-modal-title" @close="emit('close')">
     <div v-if="item">
       <div class="relative">
-        <NuxtImg
+        <!-- A plain <img>, not <NuxtImg>: this modal only renders after a click,
+             so its images never appear in the prerendered HTML and no resized
+             copy is generated at build time. On Vercel the on-demand /_ipx
+             optimiser then fails (500). The files are already-optimised WebP
+             (converted from the PNGs beside them in public/education/). -->
+        <img
           :src="item.image"
           :alt="`${item.school} campus`"
           width="672"
           height="240"
-          sizes="xs:100vw sm:672px"
-          format="webp"
           loading="lazy"
+          decoding="async"
           class="h-40 w-full bg-ink-100 object-cover sm:h-56"
         />
         <button

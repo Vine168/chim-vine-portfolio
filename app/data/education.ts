@@ -10,7 +10,7 @@ export const educationList: Education[] = [
       'Software engineering, algorithms and modern web development, with practical work through school and capstone projects.',
     detail:
       'Covers software development methodologies, UI/UX design, systems analysis, databases and web and mobile application development. Applied Agile practices in team-based projects and gained production experience through an internship at Phillip Bank.',
-    image: '/education/cadt.png',
+    image: '/education/cadt.webp',
     courses: [
       'Software Engineering',
       'Advanced Algorithms',
@@ -35,7 +35,7 @@ export const educationList: Education[] = [
     degree: 'High School Diploma',
     summary:
       'Science and mathematics track, building the logical reasoning and problem-solving base for computer science.',
-    image: '/education/sonny_wu_samrong_thom.png',
+    image: '/education/sonny_wu_samrong_thom.webp',
     courses: [
       'Mathematics',
       'Physics',
@@ -61,7 +61,7 @@ export const educationList: Education[] = [
       'Competitions and certifications outside the curriculum, used to keep current with practice and tooling.',
     detail:
       'Continuous learning through STEM competitions and professional certifications, with a focus on staying current with industry practice.',
-    image: '/education/competition.png',
+    image: '/education/competition.webp',
     courses: ['Echo Hero Clean-Up (STEM)'],
     achievements: [
       'Presented project work to a public audience',
