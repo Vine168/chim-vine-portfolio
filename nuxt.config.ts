@@ -89,6 +89,8 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#f6f5f1', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#121210', media: '(prefers-color-scheme: dark)' },
+        // Google Search Console ownership check; must stay for the property to remain verified.
+        { name: 'google-site-verification', content: 'uYKfbTO21J2W3guVX66f7l6FRnPJ35BKDH1QcYMWUd8' },
       ],
       // Runs before first paint: applies the saved / OS theme without a flash.
       script: [{ innerHTML: themeBootScript, tagPosition: 'head' }],
