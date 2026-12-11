@@ -30,6 +30,17 @@ useSeoMeta({
 useHead({
   link: [{ rel: 'canonical', href: siteUrl }],
   script: [
+    // Site name for Google's search results (shown above the link).
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: profile.name,
+        alternateName: `${profile.name} — ${profile.role}`,
+        url: `${siteUrl}/`,
+      }),
+    },
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify({

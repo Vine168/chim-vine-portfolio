@@ -81,6 +81,8 @@ export default defineNuxtConfig({
   app: {
     head: {
       link: [
+        // Google's search-result icon wants a size that's a multiple of 48px.
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/favicon.png' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
